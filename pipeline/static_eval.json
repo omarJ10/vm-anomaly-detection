@@ -1,0 +1,27 @@
+{
+  "precision": 0.487,
+  "recall": 0.882,
+  "f1": 0.628,
+  "confusion": {
+    "tn": 6171,
+    "fp": 102,
+    "fn": 13,
+    "tp": 97
+  },
+  "per_vm_recall": {
+    "vm1": 0.794,
+    "vm2": 0.972,
+    "vm3": 0.0
+  },
+  "per_scenario_recall": {
+    "CpuPeriodic": 1.0,
+    "CpuRamp": 0.923,
+    "CpuSpike": 0.714,
+    "CpuSustained": 1.0,
+    "RamLeak": 0.952,
+    "RamSudden": 0.667
+  },
+  "n_events": 16,
+  "trained_rows": 6383,
+  "trained_anomalous_rows": 110
+}

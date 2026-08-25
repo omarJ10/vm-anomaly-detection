@@ -1,0 +1,208 @@
+zabbix_export:
+  version: '7.4'
+  template_groups:
+    - uuid: 312213d517724f48a5e92c7f6ee7da73
+      name: Templates/Hyper-V
+  host_groups:
+    - uuid: 137f19e6e2dc4219b33553b812627bc2
+      name: 'Virtual machines'
+  templates:
+    - uuid: 1a5718153d004aa29674960efb1df09e
+      template: 'Hyper-V VM Metrics'
+      name: 'Hyper-V VM Metrics'
+      groups:
+        - name: Templates/Hyper-V
+      items:
+        - uuid: c82f8a391f8a44929265b8d1d2d5fc92
+          name: 'VM CPU Usage'
+          key: 'hyperv.vm.info[{HOST.HOST},cpu]'
+          value_type: FLOAT
+          units: '%'
+        - uuid: 4f86f2803a634dad9dc8225646c34651
+          name: 'VM Guest OS'
+          key: 'hyperv.vm.info[{HOST.HOST},guestos]'
+          value_type: TEXT
+        - uuid: 97627290c13f4f98885ecf54852635f8
+          name: 'VM Physical Host'
+          key: 'hyperv.vm.info[{HOST.HOST},host]'
+          value_type: TEXT
+        - uuid: 99a4dec2783441e291b1ac07441753eb
+          name: 'VM IPv4 Address'
+          key: 'hyperv.vm.info[{HOST.HOST},ipv4]'
+          value_type: TEXT
+        - uuid: 35719230f0e9438c8773d7f0f3c0305f
+          name: 'VM Memory Usage GB'
+          key: 'hyperv.vm.info[{HOST.HOST},memorygb]'
+          value_type: FLOAT
+          units: GB
+        - uuid: d595c0a594b7468883d24de8569f5edf
+          name: 'VM Memory Usage Percent'
+          key: 'hyperv.vm.info[{HOST.HOST},memorypercent]'
+          value_type: FLOAT
+          units: '%'
+        - uuid: 38e9d0dc237d4990be0b2d19b251ab20
+          name: 'VM Memory Assigned'
+          key: 'hyperv.vm.info[{HOST.HOST},memory]'
+          units: B
+        - uuid: 92e3598a6316485eaf1a41d5838129b7
+          name: 'VM Provisioned Space'
+          key: 'hyperv.vm.info[{HOST.HOST},provisioned]'
+          units: B
+        - uuid: be3b4c6b06b24ea9aa103e0dbd45a74a
+          name: 'VM State'
+          key: 'hyperv.vm.info[{HOST.HOST},state]'
+          valuemap:
+            name: 'Hyper-V VM State'
+          triggers:
+            - uuid: 5b7346811ae74195818522edf38e42f7
+              expression: 'last(/Hyper-V VM Metrics/hyperv.vm.info[{HOST.HOST},state])=0'
+              name: 'VM {HOST.NAME} is down'
+              priority: WARNING
+        - uuid: 8485719e35144d20a3dbd922e197c25f
+          name: 'VM Storage Size'
+          key: 'hyperv.vm.info[{HOST.HOST},storage]'
+          units: B
+        - uuid: 16cd5660d5294264bf2ef6839d068e1c
+          name: 'VM vCPU Count'
+          key: 'hyperv.vm.info[{HOST.HOST},vcpu]'
+      discovery_rules:
+        - uuid: 64f054951ea14eefad97dd33c83bcb77
+          name: 'Hyper-V VM Discovery'
+          key: hyperv.vm.discovery
+          delay: 1h
+          host_prototypes:
+            - uuid: 12ff292d4df540a6b05781b62406f15c
+              host: '{#VM.NAME}'
+              name: '{#VM.NAME}'
+              group_links:
+                - group:
+                    name: 'Virtual machines'
+              templates:
+                - name: 'Hyper-V VM Metrics'
+              custom_interfaces: 'YES'
+              interfaces:
+                - useip: 'NO'
+                  dns: host.docker.internal
+      dashboards:
+        - uuid: caea6c2bfb2649de89586be5d6eb3177
+          name: 'Hyper-V VM Overview'
+          pages:
+            - widgets:
+                - type: item
+                  name: 'VM CPU Usage'
+                  x: '5'
+                  width: '12'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},cpu]'
+                - type: item
+                  name: 'VM Memory Usage GB'
+                  x: '5'
+                  'y': '3'
+                  width: '12'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},memorygb]'
+                - type: item
+                  name: 'VM IPv4 Address'
+                  x: '5'
+                  'y': '6'
+                  width: '12'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},ipv4]'
+                - type: item
+                  name: 'VM State'
+                  x: '17'
+                  width: '19'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},state]'
+                - type: item
+                  name: 'VM Memory Usage Percent'
+                  x: '17'
+                  'y': '3'
+                  width: '12'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},memorypercent]'
+                - type: item
+                  name: 'VM Guest OS'
+                  x: '17'
+                  'y': '6'
+                  width: '12'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},guestos]'
+                - type: svggraph
+                  x: '29'
+                  'y': '3'
+                  width: '37'
+                  height: '6'
+                  fields:
+                    - type: INTEGER
+                      name: ds.0.color_palette
+                      value: '0'
+                    - type: STRING
+                      name: ds.0.items.0
+                      value: 'VM Memory Usage Percent'
+                    - type: STRING
+                      name: reference
+                      value: JIKTM
+                    - type: INTEGER
+                      name: righty
+                      value: '0'
+                - type: item
+                  name: 'VM Physical Host'
+                  x: '36'
+                  width: '17'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},host]'
+                - type: item
+                  name: 'VM Storage Size'
+                  x: '53'
+                  width: '13'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Hyper-V VM Metrics'
+                        key: 'hyperv.vm.info[{HOST.HOST},storage]'
+      valuemaps:
+        - uuid: 71de3899ffb349acad3e46d7706e961b
+          name: 'Hyper-V VM State'
+          mappings:
+            - value: '0'
+              newvalue: 'Off'
+            - value: '1'
+              newvalue: Running

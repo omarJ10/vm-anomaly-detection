@@ -1,0 +1,66 @@
+zabbix_export:
+  version: '7.4'
+  host_groups:
+    - uuid: 137f19e6e2dc4219b33553b812627bc2
+      name: 'Virtual machines'
+    - uuid: 27a1463f1b0943ee852f7b2f3267629b
+      name: Windows-Host
+  hosts:
+    - host: Windows-Host
+      name: Windows-Host
+      templates:
+        - name: 'Windows by Zabbix agent'
+      groups:
+        - name: Windows-Host
+      interfaces:
+        - useip: 'NO'
+          dns: host.docker.internal
+          interface_ref: if1
+      discovery_rules:
+        - name: 'Hyper-V VM Discovery'
+          key: hyperv.vm.discovery
+          interface_ref: if1
+          item_prototypes:
+            - name: 'VM {#VM.NAME} - CPU Usage'
+              key: 'hyperv.vm.info[{#VM.NAME},cpu]'
+              value_type: FLOAT
+              status: DISABLED
+              units: '%'
+              interface_ref: if1
+            - name: 'VM {#VM.NAME} - Memory Assigned'
+              key: 'hyperv.vm.info[{#VM.NAME},memory]'
+              status: DISABLED
+              units: B
+              interface_ref: if1
+            - name: 'VM {#VM.NAME} - State'
+              key: 'hyperv.vm.info[{#VM.NAME},state]'
+              status: DISABLED
+              valuemap:
+                name: 'Hyper-V VM State'
+              interface_ref: if1
+              trigger_prototypes:
+                - expression: 'last(/Windows-Host/hyperv.vm.info[{#VM.NAME},state])=0'
+                  name: 'VM {#VM.NAME} is down'
+                  status: DISABLED
+                  priority: WARNING
+                  description: 'La machine virtuelle {#VM.NAME} est actuellement arrêtée'
+            - name: 'VM {#VM.NAME} - Storage Size'
+              key: 'hyperv.vm.info[{#VM.NAME},storage]'
+              status: DISABLED
+              units: B
+              interface_ref: if1
+          host_prototypes:
+            - host: '{#VM.NAME}'
+              name: '{#VM.NAME}'
+              group_links:
+                - group:
+                    name: 'Virtual machines'
+              templates:
+                - name: 'Hyper-V VM Metrics'
+      valuemaps:
+        - name: 'Hyper-V VM State'
+          mappings:
+            - value: '0'
+              newvalue: 'Off'
+            - value: '1'
+              newvalue: Running

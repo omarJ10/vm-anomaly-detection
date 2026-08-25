@@ -1,0 +1,14 @@
+# Configuration variables for the Windows Server Zabbix Lab project
+# Adjust these values based on your local environment and requirements.
+
+# Name of the Vagrant box image to use. Replace this with your custom box name.
+WINDOWS_BOX_NAME: "gusztavvargadr/windows-server"
+
+# Virtual Machine settings
+VM_NAME: "win-server-01"
+VM_IP: "172.31.80.10"
+VM_MEMORY: 4096
+VM_CPU: 2
+
+# IP address of your Zabbix server or proxy
+ZABBIX_SERVER_IP: "172.31.80.1"

@@ -1,0 +1,5 @@
+vm_name,samples,up_samples,availability_pct,longest_downtime_minutes,longest_downtime_start,longest_downtime_end
+vm1,1058,1058,100.0,0.0,,
+vm2,1061,1061,100.0,0.0,,
+vm3,1058,1058,100.0,0.0,,
+OVERALL,3177,3177,100.0,,,

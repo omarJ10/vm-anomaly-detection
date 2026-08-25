@@ -1,0 +1,71 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+require 'yaml'
+
+# Load configurations from variables.yaml
+config_path = File.expand_path("../config/variables.yaml", __FILE__)
+
+if File.exist?(config_path)
+  begin
+    settings = YAML.load_file(config_path)
+  rescue => e
+    puts "Error loading config/variables.yaml: #{e.message}"
+    puts "Using default values instead."
+    settings = {}
+  end
+else
+  puts "Warning: config/variables.yaml not found! Using default values."
+  settings = {}
+end
+
+# Default values fallback
+WINDOWS_BOX_NAME = settings["WINDOWS_BOX_NAME"] || "MY_WINDOWS_SERVER_BOX"
+VM_NAME          = settings["VM_NAME"]          || "win-server-01"
+VM_IP            = settings["VM_IP"]            || "192.168.10.20"
+VM_MEMORY        = settings["VM_MEMORY"]        || 4096
+VM_CPU           = settings["VM_CPU"]           || 2
+ZABBIX_SERVER_IP = settings["ZABBIX_SERVER_IP"] || "192.168.10.15"
+
+Vagrant.configure("2") do |config|
+  # Use the configured Windows Vagrant box image
+  config.vm.box = WINDOWS_BOX_NAME
+
+  # Communication configuration for Windows (WinRM)
+  config.vm.communicator = "winrm"
+  config.winrm.username = "vagrant"
+  config.winrm.password = "vagrant"
+  
+  # Set reasonable timeouts for boot and WinRM connection
+  config.vm.boot_timeout = 900
+  config.winrm.retry_limit = 60
+  config.winrm.retry_delay = 10
+
+  config.vm.define VM_NAME do |subconfig|
+    # Set inside-guest hostname
+    subconfig.vm.hostname = VM_NAME
+
+    # Configure Private Network with Static IP
+    subconfig.vm.network "private_network", ip: VM_IP
+
+    # Hyper-V Provider Configurations
+    subconfig.vm.provider "hyperv" do |hv|
+      hv.vmname = VM_NAME
+      hv.memory = VM_MEMORY.to_i
+      hv.cpus = VM_CPU.to_i
+      
+      # Use differencing disks (linked clones) to optimize disk usage and speed up provisioning
+      hv.linked_clone = true
+    end
+
+    # Provisioner 1: Baseline Windows configuration
+    subconfig.vm.provision "shell",
+      path: "scripts/configure-windows.ps1",
+      args: [VM_NAME]
+
+    # Provisioner 2: Zabbix Agent silent install & configuration
+    subconfig.vm.provision "shell",
+      path: "scripts/install-zabbix-agent.ps1",
+      args: [ZABBIX_SERVER_IP, VM_NAME]
+  end
+end
